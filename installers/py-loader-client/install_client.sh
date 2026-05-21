@@ -100,17 +100,35 @@ CRON_PYTHON="$VENV_PYTHON"
 CRON_CLIENT="$CRON_WORKDIR/client.py"
 CRON_MARKER="# python-loader-client cron entry"
 
-crontab -l 2>/dev/null | grep -v -F "$CRON_MARKER" > /tmp/python_loader_cron.$$ || true
-cat <<EOF >> /tmp/python_loader_cron.$$
+# Определяем, для какого пользователя правим crontab: если установка через sudo, правим crontab SUDO_USER, иначе текущего пользователя
+CRON_USER="${SUDO_USER:-$(id -un)}"
+TMP_CRON=$(mktemp /tmp/python_loader_cron.XXXXXX)
+
+if [ "$(id -u)" -eq 0 ]; then
+  crontab -u "$CRON_USER" -l 2>/dev/null | grep -v -F "$CRON_MARKER" > "$TMP_CRON" || true
+else
+  crontab -l 2>/dev/null | grep -v -F "$CRON_MARKER" > "$TMP_CRON" || true
+fi
+
+cat <<EOF >> "$TMP_CRON"
 # Запуск python-loader client каждые 30 секунд
 * * * * * cd "$CRON_WORKDIR" && sleep 0 && "$CRON_PYTHON" "$CRON_CLIENT"  # $CRON_MARKER
 * * * * * cd "$CRON_WORKDIR" && sleep 30 && "$CRON_PYTHON" "$CRON_CLIENT"  # $CRON_MARKER
 EOF
-crontab /tmp/python_loader_cron.$$
-rm -f /tmp/python_loader_cron.$$
+
+if [ "$(id -u)" -eq 0 ]; then
+  crontab -u "$CRON_USER" "$TMP_CRON"
+else
+  crontab "$TMP_CRON"
+fi
+rm -f "$TMP_CRON"
 
 print_info "Задание cron установлено."
 print_info "Текущие записи crontab:"
-crontab -l
+if [ "$(id -u)" -eq 0 ]; then
+  crontab -u "$CRON_USER" -l
+else
+  crontab -l
+fi
 
 print_info "Установка завершена. Клиент теперь будет запускаться каждые 30 секунд через cron."

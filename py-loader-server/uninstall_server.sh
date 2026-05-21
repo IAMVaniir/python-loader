@@ -14,7 +14,7 @@ if [ -z "$SYSTEMCTL_CMD" ]; then
 fi
 
 print_info "Проверяю наличие unit: $SERVICE_NAME"
-if ! systemctl list-unit-files | grep -q -F "$SERVICE_NAME"; then
+if ! systemctl list-unit-files | grep "$SERVICE_NAME"; then
   print_info "Unit $SERVICE_NAME не найден в списке unit-файлов. Нечего удалять."
   exit 0
 fi

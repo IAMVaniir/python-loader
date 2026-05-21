@@ -98,20 +98,50 @@ fi
 
 print_info "Готовлю systemd unit: $UNIT_PATH (service запускает $MAIN_PY от имени $RUN_USER через venv)"
 
-UNIT_CONTENT="[Unit]\nDescription=Python Loader Server\nAfter=network.target\n\n[Service]\nType=simple\nUser=$RUN_USER\nWorkingDirectory=$INSTALL_DIR\nExecStart=$VENV_PYTHON $MAIN_PY\nRestart=always\nRestartSec=5\nStandardOutput=journal\nStandardError=journal\n\n[Install]\nWantedBy=multi-user.target\n"
-
 # Записываем unit — нужны права root
 if [ "$(id -u)" -ne 0 ]; then
   print_info "Требуются права root для записи в $UNIT_PATH и управления systemd. Попрошу sudo."
-  echo "$UNIT_CONTENT" | sudo tee "$UNIT_PATH" > /dev/null
+  sudo bash -c "cat > '$UNIT_PATH' <<EOF
+[Unit]
+Description=Python Loader Server
+After=network.target
+
+[Service]
+Type=simple
+User=$RUN_USER
+WorkingDirectory=$INSTALL_DIR
+ExecStart=$VENV_PYTHON $MAIN_PY
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+EOF"
   sudo systemctl daemon-reload
-  sudo systemctl enable "$SERVICE_NAME"
-  sudo systemctl start "$SERVICE_NAME"
+  sudo systemctl enable --now "$SERVICE_NAME"
 else
-  echo "$UNIT_CONTENT" > "$UNIT_PATH"
+  cat > "$UNIT_PATH" <<EOF
+[Unit]
+Description=Python Loader Server
+After=network.target
+
+[Service]
+Type=simple
+User=$RUN_USER
+WorkingDirectory=$INSTALL_DIR
+ExecStart=$VENV_PYTHON $MAIN_PY
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+EOF
   systemctl daemon-reload
-  systemctl enable "$SERVICE_NAME"
-  systemctl start "$SERVICE_NAME"
+  systemctl enable --now "$SERVICE_NAME"
 fi
 
 print_info "Unit создан и запущен. Статус сервиса:"

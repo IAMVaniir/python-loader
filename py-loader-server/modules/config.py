@@ -18,7 +18,7 @@ async def load_settings() -> ConfigParser:
         settings.read_string(content)
     else:
         settings["DEFAULT"] = {
-            "folder_to_scan": "./",
+            "folder_to_scan": "./example_folder",
             "logs_dir": "./logs",
             "white_list_mode": "disable",
             "white_list_clients": "",
