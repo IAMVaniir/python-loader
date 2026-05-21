@@ -7,7 +7,7 @@
 - Клиент (удаление): [py-loader-client/uninstall_client.sh](py-loader-client/uninstall_client.sh)
 - Сервер: [installers/py-loader-server/install_server.sh](installers/py-loader-server/install_server.sh)
 - Сервер (удаление): [py-loader-server/uninstall_server.sh](py-loader-server/uninstall_server.sh)
-- Клиент Windows не имеет скрипта для установки. Его нужно скачать вручную и запустить [install_service.bat](py-loader-client-win/install_service.bat). Скрипт находится в папке `py-loader-client-win`.
+- Клиент Windows не имеет скрипта для установки. Его нужно скачать вручную и запустить [install_service.bat](py-loader-client-win/install_service.bat). Скрипт находится в папке `py-loader-client-win`. СКАЧАТЬ МОЖНО [КЛИКНУВ СЮДА](https://github.com/IAMVaniir/python-loader/releases/download/latest/py-loader-client-win.zip)
 
 **Общая идея**
 - В папке `installers` лежат `bash` скрипты для автоматической установки linux клиента и сервера.
